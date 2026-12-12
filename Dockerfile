@@ -1,26 +1,26 @@
-# Use the official n8n image as the base
+# Stage 1: Get the apk package manager from a fresh Alpine image
+FROM alpine:latest AS alpine
+
+# Stage 2: Build your custom n8n image
 FROM n8nio/n8n:latest
+
+# Copy apk and its libraries from the Alpine stage
+COPY --from=alpine /sbin/apk /sbin/apk
+COPY --from=alpine /usr/lib/libapk.so* /usr/lib/
 
 # Switch to root to install packages
 USER root
 
-# Install Chromium and its required dependencies for whatsapp-web.js
-RUN apt-get update && apt-get install -y \
+# Install Chromium and its dependencies using apk
+RUN apk add --no-cache \
     chromium \
-    fonts-liberation \
-    libappindicator3-1 \
-    libasound2 \
-    libatk-bridge2.0-0 \
-    libdrm2 \
-    libgtk-3-0 \
-    libnspr4 \
-    libnss3 \
-    libx11-xcb1 \
-    libxcomposite1 \
-    libxdamage1 \
-    libxrandr2 \
-    xdg-utils \
-    && rm -rf /var/lib/apt/lists/*
+    nss \
+    freetype \
+    harfbuzz \
+    ca-certificates \
+    ttf-freefont \
+    nodejs \
+    yarn
 
 # Tell Puppeteer to use the system-installed Chromium
 ENV PUPPETEER_SKIP_CHROMIUM_DOWNLOAD=true
